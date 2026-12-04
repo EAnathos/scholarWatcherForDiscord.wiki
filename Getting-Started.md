@@ -1,75 +1,79 @@
 # Getting Started
 
-This guide walks you through setting up ScholarWatch on your Discord server.
+This guide walks you through setting up ScholarWatcher on your Discord server.
 
 ## Prerequisites
 
 - A Discord server where you have the **Manage Server** permission
-- A [SerpApi](https://serpapi.com) account (free tier includes 100 searches/month)
+- For Google Scholar: a [SerpApi](https://serpapi.com) account (a free plan is available). AntCat needs no account.
 
-## Setup
+## 1. Invite the bot
 
-### 1. Invite the bot
+Add ScholarWatcher to your server with the invite link. In the channels where it posts, it needs to **view the channel**, **send messages** and **embed links**.
 
-Add ScholarWatch to your server using the invite link. The bot requires the following permissions:
-- Send Messages
-- Embed Links
+When it joins, the bot posts a short welcome message. The watch is **enabled by default**, with a daily check at **04:00 UTC**.
 
-### 2. Set your SerpApi key
+## 2. Add a watch channel
 
-Run `/watch apikey set` in any channel. A modal will appear where you can paste your SerpApi API key. This key is stored securely and used to query Google Scholar on your behalf.
-
-You can check your remaining quota anytime with `/watch apikey usage`.
-
-### 3. Add a watch channel
-
-Pick a channel where you want to receive publication notifications:
+Pick the channel where notifications should be posted:
 
 ```
-/watch channel add #my-research
+/watch channel add channel:#research
 ```
 
-You can optionally give it a label to help organize multiple channels:
+You can give it a label to tell channels apart (`name:ecology`). Add as many watch channels as you like: each one has its own keywords and sources.
+
+## 3. Choose the sources
+
+New channels use **Google Scholar** (`serpapi`). Toggle a source for a channel with:
 
 ```
-/watch channel add #my-research name:ecology
+/watch sources source:antcat channel:#ants
 ```
 
-### 4. Add keywords
+Without the `channel` option, the command applies to the current channel. A channel keeps at least one source.
 
-Navigate to your watch channel and run `/keywords`. An interactive panel will appear with your keyword list.
+| Source | What it posts | Needs |
+|---|---|---|
+| `serpapi` | New Google Scholar articles matching the channel's keywords | A SerpApi key and keywords |
+| `antcat` | Every new reference added to AntCat (no keywords) | Nothing |
 
-Click **➕ Add** to open a modal and type your keyword. Keywords support Google Scholar search syntax:
+Enable AntCat only on the channels that should receive ant references: each new reference is posted once per server.
 
-| Example | What it does |
+## 4. Set your SerpApi key (Google Scholar only)
+
+Run `/watch apikey set` and paste your key in the form. The bot checks it with SerpApi, then stores it encrypted. Check your remaining searches at any time with `/watch apikey usage`.
+
+## 5. Add keywords (Google Scholar only)
+
+In the watch channel, run `/keywords` (or `/keywords channel:#research` from anywhere). A panel lists the channel's keywords:
+
+- **➕ Add** opens a form to type a keyword (2 to 200 characters);
+- **➖ Remove** asks for the number of the keyword in the list;
+- **◀ / ▶** browse pages of 25 keywords.
+
+Keywords use Google Scholar search syntax:
+
+| Example | Matches |
 |---|---|
-| `machine learning` | Matches articles containing both words |
-| `"deep reinforcement learning"` | Matches the exact phrase |
-| `Formicidae OR Camponotus` | Matches articles containing either term |
-| `"ant colony" OR Formicidae` | Combines exact phrase and OR |
+| `machine learning` | Articles containing both words |
+| `"deep reinforcement learning"` | The exact phrase |
+| `Formicidae OR Camponotus` | Either term |
+| `"ant colony" OR Formicidae` | A phrase or a term |
 
-Repeat to add as many keywords as you need. All keywords for a channel are combined into a single search query per check.
+All keywords of a channel are combined with `OR` into **one** Google Scholar search per check.
 
-### 5. Enable the watch
-
-```
-/watch toggle
-```
-
-The bot will now check for new publications on its default schedule (daily at midnight UTC).
-
-### 6. Verify it works
-
-Force an immediate check to make sure everything is set up correctly:
+## 6. Check that it works
 
 ```
+/watch status
 /watch run
 ```
 
-If new articles matching your keywords are found, they'll be posted in the watch channel.
+`/watch status` shows the configuration. `/watch run` starts a check right away: new articles are posted in the watch channels.
 
 ## Next steps
 
-- **Customize the schedule** — See [[Commands]] for `/watch schedule hour` and `/watch schedule cron`
-- **Add more channels** — Use `/watch channel add` to monitor different topics in different channels
-- **Check status** — Run `/watch status` to see your full configuration at a glance
+- **Change the schedule**: `/watch schedule hour` or `/watch schedule cron`, see [[Commands]]
+- **Switch to French**: `/watch language lang:Français`
+- **Pause the watch**: `/watch toggle`

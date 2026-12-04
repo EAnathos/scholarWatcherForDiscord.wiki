@@ -1,64 +1,84 @@
 # Commands
 
-All commands require the **Manage Server** permission.
+`/watch` and `/keywords` require the **Manage Server** permission. `/help` is available to everyone. All replies are only visible to you.
 
-## `/watch` — Configure bibliographic watch
+## `/help`
 
-### Channel management
+Shows the main commands and useful links.
+
+## `/watch`: configure the watch
+
+### Watch channels
 
 | Command | Description |
 |---|---|
-| `/watch channel add #channel [name]` | Add a notification channel. Optionally provide a label (e.g. `name:ecology`) |
-| `/watch channel remove #channel` | Remove a notification channel and its keywords |
-| `/watch channel list` | List all watch channels with their keyword counts |
+| `/watch channel add <channel> [name]` | Add a watch channel, optionally with a label (e.g. `name:ecology`) |
+| `/watch channel remove <channel>` | Remove a watch channel, with its keywords and sources |
+| `/watch channel list` | List watch channels with their keyword count and sources |
+
+### Sources
+
+| Command | Description |
+|---|---|
+| `/watch sources <source> [channel]` | Toggle a source for a watch channel (the current channel by default). A channel keeps at least one source |
+
+Available sources: `serpapi` (Google Scholar, keyword-based) and `antcat` (new AntCat references, no keywords).
 
 ### Schedule
 
-| Command | Description |
-|---|---|
-| `/watch schedule hour <0-23>` | Set a daily check time in UTC (e.g. `hour:8` for 8:00 AM UTC) |
-| `/watch schedule cron <expression>` | Set a custom cron schedule (e.g. `expression:0 */6 * * *` for every 6 hours) |
-
-### API key
+All times are in **UTC**. The default schedule is every day at 04:00.
 
 | Command | Description |
 |---|---|
-| `/watch apikey set` | Opens a modal to set your SerpApi API key |
-| `/watch apikey usage` | Shows your SerpApi plan and remaining searches |
+| `/watch schedule hour <0-23>` | Check once a day at this hour (e.g. `hour:8` for 08:00 UTC) |
+| `/watch schedule cron <expression>` | Custom schedule with a cron expression (e.g. `0 */6 * * *` every 6 hours, `0 8 * * 1` every Monday at 08:00) |
+
+Cron expressions have 5 fields (minute, hour, day of month, month, day of week), or 6 with leading seconds.
+
+### SerpApi key
+
+| Command | Description |
+|---|---|
+| `/watch apikey set` | Open a form to set your SerpApi key. The key is checked, then stored encrypted |
+| `/watch apikey usage` | Show your SerpApi plan and remaining searches |
 
 ### Other settings
 
 | Command | Description |
 |---|---|
-| `/watch language <en\|fr>` | Set the bot language for this server |
-| `/watch sources <source>` | Toggle a source on or off (at least one must remain enabled) |
-| `/watch toggle` | Enable or disable the watch |
-| `/watch status` | Show the full configuration: channels, schedule, language, sources, and API key status |
-| `/watch run` | Force an immediate check (results are posted to watch channels) |
+| `/watch language <English\|Français>` | Language of the bot's messages on this server |
+| `/watch toggle` | Pause or resume the watch (enabled by default) |
+| `/watch status` | Show channels (with keywords and sources), schedule, language, state and whether a SerpApi key is set |
+| `/watch run` | Run a check right away |
 
-## `/keywords` — Manage watch keywords
+## `/keywords`: manage the keywords of a channel
 
 ```
-/keywords [#channel]
+/keywords [channel]
 ```
 
-Opens an interactive keyword manager for the specified watch channel. If no channel is specified, defaults to the current channel (which must be a watch channel).
+Opens the keyword manager of a watch channel (the current channel by default):
 
-The panel shows a paginated list of your keywords, each with a numeric ID. Use the buttons:
+- **➕ Add**: type a new keyword (2 to 200 characters)
+- **➖ Remove**: enter the number of the keyword in the list
+- **◀ / ▶**: browse pages of 25 keywords
 
-- **➕ Add** — Opens a modal to type a new keyword
-- **➖ Remove** — Opens a modal where you enter the ID of the keyword to remove
-- **◀ / ▶** — Navigate between pages
+Keywords are only used by Google Scholar (`serpapi`).
 
 ### Keyword syntax
 
-Keywords are sent to Google Scholar as search queries. You can use:
+Keywords are Google Scholar queries:
 
-- **Simple terms**: `machine learning`
-- **Exact phrases**: `"deep reinforcement learning"`
-- **OR operator**: `Formicidae OR Camponotus`
+- **Terms**: `machine learning`
+- **Exact phrase**: `"deep reinforcement learning"`
+- **OR**: `Formicidae OR Camponotus`
 - **Combined**: `"ant colony" OR Formicidae`
 
-### How searches work
+## How checks work
 
-All keywords for a single watch channel are combined with OR into **one SerpApi request per check**. This means adding more keywords to a channel does not increase your API usage — only the number of channels and check frequency matter.
+On each scheduled check (or `/watch run`), for every watch channel:
+
+- **Google Scholar**: all the channel's keywords are combined with `OR` into **one SerpApi search**, sorted by date. Adding keywords does not use more searches; the number of channels and checks does.
+- **AntCat**: queried **once per check** for the whole server; new references are posted in every channel where AntCat is enabled (at most 10 per check).
+
+Each article is posted **once per server**: the bot remembers what it already sent and never posts it again, even in another channel.

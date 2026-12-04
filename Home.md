@@ -1,16 +1,22 @@
-# ScholarWatch for Discord
+# ScholarWatcher for Discord
 
-Welcome to the ScholarWatch wiki! ScholarWatch is a Discord bot that monitors Google Scholar for new scientific publications matching your keywords and posts notifications directly to your channels.
+ScholarWatcher is a Discord bot that monitors new scientific publications and posts them in your channels:
+
+- **Google Scholar** (through [SerpApi](https://serpapi.com)): new articles matching the keywords of each channel;
+- **[AntCat](https://antcat.org)**: every new reference added to the ant taxonomy catalog.
+
+Each server configures its own watch channels, keywords, sources, schedule and language (English or French).
 
 ## Documentation
 
-- **[[Getting Started]]** — Set up the bot on your server in minutes
-- **[[Commands]]** — Full command reference
-- **[[Self-Hosting]]** — Deploy your own instance with Docker
-- **[[FAQ]]** — Frequently asked questions
+- **[[Getting Started]]**: set up the bot on your server in a few minutes
+- **[[Commands]]**: full command reference
+- **[[Self-Hosting]]**: run your own instance
+- **[[FAQ]]**: frequently asked questions
 
 ## Links
 
-- [GitHub Repository](https://github.com/EAnathos/scholarWatcherForDiscord)
+- [GitHub repository](https://github.com/EAnathos/scholarWatcherForDiscord)
+- [Contributing guide](https://github.com/EAnathos/scholarWatcherForDiscord/blob/master/CONTRIBUTING.md)
 - [Privacy Policy](https://eanathos.github.io/scholarWatcherForDiscord/privacy.html)
 - [Terms of Service](https://eanathos.github.io/scholarWatcherForDiscord/tos.html)
